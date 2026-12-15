@@ -99,7 +99,7 @@ export async function POST(
       )
       .filter(
         (
-          item,
+          item: ReorderItem | null,
         ): item is ReorderItem =>
           item !== null,
       )
