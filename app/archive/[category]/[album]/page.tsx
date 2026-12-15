@@ -1,18 +1,22 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, CalendarDays, Layers, MapPin } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { ArchiveBreadcrumb } from '@/components/archive-breadcrumb'
 import { ArchivePhotoGrid } from '@/components/archive-photo-grid'
 import { PageCompanion } from '@/components/page-companion'
-import { ARCHIVE, countAlbumPhotos, getAlbum } from '@/lib/archive'
+import { countAlbumPhotos } from '@/lib/archive'
+import { getPublicAlbum, getPublicArchive } from '@/lib/archive-public'
 import { cn } from '@/lib/utils'
 
 type Params = { params: Promise<{ category: string; album: string }> }
 
-export function generateStaticParams() {
-  return ARCHIVE.flatMap((c) =>
+export const revalidate = 300
+
+export async function generateStaticParams() {
+  const { categories } = await getPublicArchive()
+  return categories.flatMap((c) =>
     c.albums.map((a) => ({ category: c.slug, album: a.slug })),
   )
 }
@@ -25,8 +29,8 @@ export async function generateMetadata({
     album,
   } = await params
 
-  const found =
-    getAlbum(category, album)
+  const result = await getPublicAlbum(category, album)
+  const found = result && 'album' in result ? result : null
 
   if (!found) {
     return {
@@ -47,8 +51,9 @@ export async function generateMetadata({
 
 export default async function AlbumPage({ params }: Params) {
   const { category: categorySlug, album: albumSlug } = await params
-  const found = getAlbum(categorySlug, albumSlug)
+  const found = await getPublicAlbum(categorySlug, albumSlug)
   if (!found) notFound()
+  if ('redirect' in found) redirect(found.redirect)
 
   const { category, album } = found
   const photoCount = countAlbumPhotos(album)

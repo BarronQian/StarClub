@@ -1,21 +1,26 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight, ImagePlus, MapPin } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { ArchiveBreadcrumb } from '@/components/archive-breadcrumb'
-import { ARCHIVE, countAlbumPhotos, getCategory } from '@/lib/archive'
+import { countAlbumPhotos } from '@/lib/archive'
+import { getPublicArchive, getPublicCategory } from '@/lib/archive-public'
 
 type Params = { params: Promise<{ category: string }> }
 
-export function generateStaticParams() {
-  return ARCHIVE.map((c) => ({ category: c.slug }))
+export const revalidate = 300
+
+export async function generateStaticParams() {
+  const { categories } = await getPublicArchive()
+  return categories.map((c) => ({ category: c.slug }))
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { category: slug } = await params
-  const category = getCategory(slug)
+  const found = await getPublicCategory(slug)
+  const category = found && 'category' in found ? found.category : null
 
   if (!category) {
     return {
@@ -35,8 +40,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Params) {
   const { category: slug } = await params
-  const category = getCategory(slug)
-  if (!category) notFound()
+  const found = await getPublicCategory(slug)
+  if (!found) notFound()
+  if ('redirect' in found) redirect(found.redirect)
+  const { category } = found
 
   return (
     <div className="pb-24 lg:pb-32">

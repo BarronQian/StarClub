@@ -1110,7 +1110,8 @@ videos: [
         en: 'Laser Alightment Station',
         summary: '激光校准站集体活动合影。',
         place: '斯坦顿激光校准站',
-        cover: '/images/archive/sandbox-instances/laser-alignment/laser-alignment-cover.jpg',
+        // No session photos yet; reuse the category cover until the album has its own images.
+        cover: '/images/archive/sandbox-instances/sandbox-instances-cover.jpg',
         sessions: blankSessions(2),
       },
       {

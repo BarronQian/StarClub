@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createClient } from '@supabase/supabase-js'
 import { getEventsFromDb } from '@/lib/events-db'
-import { ARCHIVE } from '@/lib/archive'
+import { getPublicArchive } from '@/lib/archive-public'
 
 async function getPublishedGuideSlugs() {
   const supabaseUrl =
@@ -53,6 +53,7 @@ async function getPublishedGuideSlugs() {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { categories: ARCHIVE } = await getPublicArchive()
   const baseUrl =
     'https://www.starclubsc.com'
 

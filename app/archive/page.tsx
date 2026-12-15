@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { ArrowRight, Images } from 'lucide-react'
 import { Reveal } from '@/components/reveal'
 import { ArchiveBreadcrumb } from '@/components/archive-breadcrumb'
-import { ARCHIVE, countPhotos } from '@/lib/archive'
+import { countPhotos } from '@/lib/archive'
+import { getPublicArchive } from '@/lib/archive-public'
 import { ArchiveCompanion } from '@/components/archive-companion'
 
 export const metadata: Metadata = {
@@ -16,7 +17,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function ArchivePage() {
+export const revalidate = 300
+
+export default async function ArchivePage() {
+  const { categories: ARCHIVE } = await getPublicArchive()
   return (
     <div className="pb-24 lg:pb-32">
       <section className="relative border-b border-border">
